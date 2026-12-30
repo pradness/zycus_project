@@ -21,8 +21,9 @@ export function LandingView({
   activeRuleCount,
 }: LandingViewProps) {
   return (
-    <div className="flex h-full min-h-0 flex-col justify-between bg-[#F5F5F3] px-6 py-8 lg:px-12 lg:py-10">
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-10">
+    <div className="h-full min-h-0 overflow-y-auto bg-[#F5F5F3]">
+      <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col justify-between gap-10 px-6 py-8 lg:px-12 lg:py-10">
+        <div className="my-auto flex flex-col gap-10">
         {/* Top Hero */}
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-7">
@@ -137,10 +138,11 @@ export function LandingView({
         </div>
       </div>
 
-      <footer className="mx-auto flex w-full max-w-6xl items-center justify-between border-t border-zinc-200/80 pt-4 text-[11px] text-zinc-400">
-        <span>ClauseGuard · Zycus Legal Ops Prototype</span>
-        <span>Simplified sample data for evaluation — not legal advice</span>
-      </footer>
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200/80 pt-4 text-[11px] text-zinc-400">
+          <span>ClauseGuard · Zycus Legal Ops Prototype</span>
+          <span>Simplified sample data for evaluation — not legal advice</span>
+        </footer>
+      </div>
     </div>
   );
 }
