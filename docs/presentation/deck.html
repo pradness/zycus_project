@@ -252,7 +252,7 @@
       </div>
 
       <div class="footer">
-        <span>Next.js 15 · TypeScript · Tailwind v4 · Zod · Mammoth · Docx · Vitest · AGENTS.md</span>
+        <span>Next.js 15 · TypeScript · Tailwind v4 · Zod · Mammoth · Docx · Vitest</span>
         <span>Slide 1 / 6</span>
       </div>
     </section>
@@ -329,21 +329,33 @@
       <div>
         <div class="eyebrow">Working Product Screens</div>
         <h2>Guided 5-Screen Workbench Flow</h2>
-        <p class="lead">Drop 2–3 screenshots from your live Vercel deployment into the slots below before final submission.</p>
+        <p class="lead">End-to-end workflow from contract upload and live SSE trace through keyboard-driven clause review.</p>
       </div>
 
-      <div class="grid-3" style="flex: 1; margin: 16px 0;">
-        <div class="shot-box">
-          <strong style="color:#0f2942; margin-bottom:6px;">[Screenshot 1: Landing &amp; Split Upload]</strong>
-          Clean Landing page → vertically split Upload tab with `.docx` uploader + Playbook button on the left and formatted contract preview on the right.
+      <div class="grid-3" style="flex: 1; margin: 14px 0;">
+        <div style="display:flex; flex-direction:column; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff;">
+          <div style="flex:1; min-height:0; overflow:hidden; background:#f5f5f3;">
+            <img src="../upload.png" alt="Split Upload & Preview screen" style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block;" />
+          </div>
+          <div style="padding:8px 11px; border-top:1px solid var(--line); font-size:11px; font-weight:600; color:var(--navy);">
+            1. Split Upload &amp; Preview
+          </div>
         </div>
-        <div class="shot-box">
-          <strong style="color:#0f2942; margin-bottom:6px;">[Screenshot 2: Interactive 5-Node Trace]</strong>
-          Connected 5-stage SSE pipeline diagram showing live status, Agent/Tool badges, latency ms, and dark JSON payload inspector.
+        <div style="display:flex; flex-direction:column; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff;">
+          <div style="flex:1; min-height:0; overflow:hidden; background:#f5f5f3;">
+            <img src="../trace.png" alt="Interactive 5-node SSE Trace screen" style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block;" />
+          </div>
+          <div style="padding:8px 11px; border-top:1px solid var(--line); font-size:11px; font-weight:600; color:var(--navy);">
+            2. Interactive 5-Node SSE Trace
+          </div>
         </div>
-        <div class="shot-box">
-          <strong style="color:#0f2942; margin-bottom:6px;">[Screenshot 3: Slide-by-Slide Review Deck]</strong>
-          Single-clause slide with Inline/Split diff, Preferred/Fallback toggle, 4-factor confidence bars, Order toggle, and bottom keycap dock.
+        <div style="display:flex; flex-direction:column; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff;">
+          <div style="flex:1; min-height:0; overflow:hidden; background:#f5f5f3;">
+            <img src="../review.png" alt="Slide-by-Slide Review Deck screen" style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block;" />
+          </div>
+          <div style="padding:8px 11px; border-top:1px solid var(--line); font-size:11px; font-weight:600; color:var(--navy);">
+            3. Slide-by-Slide Review Deck
+          </div>
         </div>
       </div>
 
@@ -370,7 +382,7 @@
     <!-- SLIDE 4 -->
     <section class="slide">
       <div>
-        <div class="eyebrow">Debugging Ability (25% Rubric)</div>
+        <div class="eyebrow">Debugging &amp; Engineering Rigor</div>
         <h2>Two Real Bugs Caught &amp; Fixed While Building</h2>
         <p class="lead">Testing with both the planted Track B sample and a balanced Control Contract caught critical logic and regex bugs.</p>
       </div>
@@ -411,7 +423,7 @@ if (capMonths &lt; target &amp;&amp; isVendorOnlyCap) {
       </div>
 
       <div class="footer">
-        <span>Also caught &amp; resolved: Next.js dev/build chunk cache mismatch &amp; unpinned Run CTA on short laptop viewports</span>
+        <span>Verified automatically in tests/deterministicChecks.test.ts &amp; tests/orchestrator.test.ts</span>
         <span>Slide 4 / 6</span>
       </div>
     </section>
@@ -419,7 +431,7 @@ if (capMonths &lt; target &amp;&amp; isVendorOnlyCap) {
     <!-- SLIDE 5 -->
     <section class="slide">
       <div>
-        <div class="eyebrow">Product Judgment · HITL &amp; Uncertainty (15% Rubric)</div>
+        <div class="eyebrow">Product Judgment · HITL &amp; Uncertainty</div>
         <h2>When Should an AI Agent Act vs. Escalate?</h2>
         <p class="lead">Transparent 4-factor scoring — never an opaque LLM self-rating — enforces strict routing rules.</p>
       </div>
@@ -474,13 +486,13 @@ if (capMonths &lt; target &amp;&amp; isVendorOnlyCap) {
     <section class="slide">
       <div>
         <div class="eyebrow">Live Demo &amp; Roadmap</div>
-        <h2>Ready to Test Live in Round 1</h2>
-        <p class="lead">Built narrow, reliable, and genuinely interactive — try any commercial contract, not just the sample.</p>
+        <h2>Explore ClauseGuard Live</h2>
+        <p class="lead">Built focused, reliable, and genuinely interactive — test any commercial contract, not just the sample.</p>
       </div>
 
       <div class="grid-2" style="margin: 16px 0; flex: 1;">
         <div class="card" style="background:#fff;">
-          <h3>4 Live Tests for the Interview</h3>
+          <h3>Key Capabilities to Try Live</h3>
           <ul style="margin-top:10px; padding-left:18px; font-size:12.5px; color:#3f3f46; line-height:1.8;">
             <li><strong>Start on Landing → Upload `.docx`:</strong> Drop <code>Zycus_TrackB_Sample_Redlining.docx</code> and inspect the formatted preview.</li>
             <li><strong>Watch Live 5-Node Trace:</strong> Click any stage to inspect callable tools and JSON output before auto-advancing to Review.</li>
@@ -502,11 +514,11 @@ if (capMonths &lt; target &amp;&amp; isVendorOnlyCap) {
       <div class="card" style="display:flex; justify-content:space-between; align-items:center; background:var(--navy-soft); border-color:#cbd5e1;">
         <div>
           <strong style="font-size:12.5px; color:var(--navy);">GitHub:</strong>
-          <span style="font-family:monospace; font-size:12px; color:#18181b; margin-left:6px;">https://github.com/pradness/zycus_project</span>
+          <a href="https://github.com/pradness/zycus_project" target="_blank" rel="noreferrer" style="font-family:monospace; font-size:12px; color:#0f2942; text-decoration:none; margin-left:6px;">github.com/pradness/zycus_project</a>
         </div>
         <div>
           <strong style="font-size:12.5px; color:var(--navy);">Live URL:</strong>
-          <span style="font-family:monospace; font-size:12px; color:#18181b; margin-left:6px;">[Add Vercel URL after deploy]</span>
+          <a href="https://zycusproject.vercel.app/" target="_blank" rel="noreferrer" style="font-family:monospace; font-size:12px; color:#0f2942; text-decoration:none; margin-left:6px;">https://zycusproject.vercel.app/</a>
         </div>
       </div>
 

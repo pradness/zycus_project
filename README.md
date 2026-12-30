@@ -2,6 +2,8 @@
 
 **ClauseGuard** is a zero-scroll, multi-agent **Contract Redlining Workbench** built for the **Zycus Product Intern (AI PM Track)** take-home assignment.
 
+**Live Demo:** [https://zycusproject.vercel.app/](https://zycusproject.vercel.app/) · **Repo:** [github.com/pradness/zycus_project](https://github.com/pradness/zycus_project)
+
 It accepts any commercial contract (MSAs, SaaS Agreements, Vendor Services Agreements, SOWs, Consulting Agreements, NDAs, or Word `.docx` uploads), runs a **5-stage multi-agent orchestration pipeline** with callable deterministic validators, drafts surgical replacement clauses, and explicitly separates confident **Auto-Suggest** fixes from **Human Review** and **Escalate** decisions.
 
 > **Disclaimer:** Simplified, non-binding sample data and outputs for evaluation purposes only — not legal advice.
