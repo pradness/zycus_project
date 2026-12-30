@@ -1,0 +1,556 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zycus ClauseGuard â€” Track B Redlining Agent Deck</title>
+  <style>
+    :root {
+      --navy: #0f2942;
+      --navy-mid: #173b5e;
+      --canvas: #f5f5f3;
+      --slide-bg: #ffffff;
+      --ink: #18181b;
+      --muted: #52525b;
+      --line: #e4e4e7;
+      --navy-soft: #eef3f7;
+      --rose: #b91c1c;
+      --rose-soft: #fef2f2;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --emerald: #047857;
+      --emerald-soft: #ecfdf5;
+      --sky: #0369a1;
+      --sky-soft: #f0f9ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b1622;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .deck {
+      width: 100%;
+      max-width: 1120px;
+      aspect-ratio: 16 / 9;
+      position: relative;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background: var(--slide-bg);
+      border-radius: 16px;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.48);
+      padding: 44px 54px;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slide.active { display: flex; }
+
+    .slide.hero {
+      background: linear-gradient(135deg, #0b1f33 0%, #0f2942 60%, #173b5e 100%);
+      color: #f8fafc;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .hero .eyebrow { color: #93c5fd; }
+
+    h1 { font-size: 46px; font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; }
+    h2 { font-size: 29px; font-weight: 750; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .subtitle { font-size: 17px; color: #cbd5e1; max-width: 740px; line-height: 1.5; margin-top: 14px; }
+    .lead { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--canvas);
+    }
+    .card h3 { font-size: 12.5px; font-weight: 700; margin-bottom: 5px; color: var(--ink); }
+    .card p { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+    .stage-card {
+      border: 1px solid #cbd5e1;
+      background: var(--navy-soft);
+      border-radius: 10px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .stage-card.tool {
+      border-color: #bae6fd;
+      background: var(--sky-soft);
+    }
+    .stage-num {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .stage-card.tool .stage-num { color: var(--sky); }
+    .stage-card h3 { font-size: 12.5px; font-weight: 700; }
+    .stage-card p { font-size: 11px; color: #3f3f46; line-height: 1.4; }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 10px;
+      background: #ffffff;
+      padding: 3px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      display: inline-block;
+      color: #27272a;
+      margin-top: 2px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .pill.rose { background: var(--rose-soft); color: var(--rose); border: 1px solid #fecaca; }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+    .pill.emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid #a7f3d0; }
+
+    .shot-box {
+      border: 1.5px dashed #a1a1aa;
+      border-radius: 10px;
+      background: var(--canvas);
+      height: 100%;
+      min-height: 185px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      color: #52525b;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .code-box {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 11px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .bad { color: #f87171; }
+    .good { color: #34d399; }
+    .warn { color: #fbbf24; }
+
+    kbd {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid #d4d4d8;
+      background: #ffffff;
+      color: #18181b;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #71717a;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+    .hero .footer { border-top-color: rgba(255,255,255,0.16); color: #94a3b8; }
+
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+    .controls button {
+      background: #173b5e;
+      color: #f8fafc;
+      border: 1px solid #2b547a;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .controls button:hover { background: #1e4b75; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .deck { max-width: none; aspect-ratio: auto; }
+      .slide { display: flex !important; page-break-after: always; border-radius: 0; box-shadow: none; width: 100vw; height: 100vh; }
+      .controls { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+    <!-- SLIDE 1 -->
+    <section class="slide hero active">
+      <div>
+        <div class="eyebrow">Zycus Product Intern (AI PM Track) Â· Track B â€” Redlining Agent</div>
+        <h1>Zycus ClauseGuard</h1>
+        <p class="subtitle">
+          A zero-scroll, multi-agent contract redlining platform that pairs generalized LLM reasoning with
+          <strong>auditable deterministic validators</strong>, slide-by-slide keyboard HITL review,
+          and real Word <strong><code>.docx</code></strong> round-trip export.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16);">
+          <h3 style="color:#fff;">Why Not a Prompt Wrapper?</h3>
+          <p style="color:#cbd5e1;">One-shot prompts silently pass ambiguous terms, miss multi-rule clauses, and fail directional checks across diverse contract formats.</p>
+        </div>
+        <div class="card" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16);">
+          <h3 style="color:#fff;">Generalized Hybrid Engine</h3>
+          <p style="color:#cbd5e1;">Handles MSAs, SaaS, SOWs, NDAs &amp; Consulting agreements using Gemini / OpenAI / Groq with seamless deterministic fallback.</p>
+        </div>
+        <div class="card" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16);">
+          <h3 style="color:#fff;">Calm, Guided Workflow</h3>
+          <p style="color:#cbd5e1;"><strong>Landing â†’ Upload â†’ Trace â†’ Review Deck â†’ Export</strong> with keyboard shortcuts, Priority Order sorting &amp; explicit Restart.</p>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>Next.js 15 Â· TypeScript Â· Tailwind v4 Â· Zod Â· Mammoth Â· Docx Â· Vitest</span>
+        <span>Slide 1 / 6</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide">
+      <div>
+        <div class="eyebrow">Architecture &amp; Orchestration</div>
+        <h2>5-Stage Multi-Agent Pipeline + Generalized Prompts</h2>
+        <p class="lead">Streams live Server-Sent Events (SSE) into the Trace tab with tool invocations, timings, and inspectable JSON payloads.</p>
+      </div>
+
+      <div class="grid-5" style="margin: 16px 0;">
+        <div class="stage-card">
+          <div class="stage-num">01 Â· AGENT</div>
+          <h3>Clause Parser</h3>
+          <p>Segments numbered, <code>Section</code>/<code>Article</code>, or unnumbered prose verbatim; preserves party labels.</p>
+          <span class="mono">docxParser()</span>
+          <span class="mono">segmentClauses()</span>
+        </div>
+        <div class="stage-card">
+          <div class="stage-num">02 Â· AGENT</div>
+          <h3>Playbook Matcher</h3>
+          <p>Matches substantive obligations (not carve-outs); supports multi-rule &amp; flags 0-rule clauses.</p>
+          <span class="mono">lookupEnabledRules()</span>
+          <span class="mono">obligationMatcher()</span>
+        </div>
+        <div class="stage-card tool">
+          <div class="stage-num">03 Â· TOOL</div>
+          <h3>Deterministic Validator</h3>
+          <p>Dynamic threshold checks, party-scope symmetry, late-fee APR &amp; unnamed venue detection.</p>
+          <span class="mono">checkLiabilityCap()</span>
+          <span class="mono">checkPaymentTerms()</span>
+        </div>
+        <div class="stage-card">
+          <div class="stage-num">04 Â· AGENT</div>
+          <h3>Redline Drafter</h3>
+          <p>Surgical <em>Preferred</em> &amp; <em>Fallback</em> clauses preserving contract terminology + word diffs.</p>
+          <span class="mono">draftRedline()</span>
+          <span class="mono">computeWordDiff()</span>
+        </div>
+        <div class="stage-card">
+          <div class="stage-num">05 Â· AGENT</div>
+          <h3>Confidence &amp; HITL Judge</h3>
+          <p>4-factor score + Validatorâ†”LLM conflict detection routing every clause into 4 lanes.</p>
+          <span class="mono">score4Factors()</span>
+          <span class="mono">hitlRouter()</span>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Contract-Agnostic Prompts</h3>
+          <p>Never hardcoded to Northwind â€” preserves <code>Supplier/Client</code>, <code>Provider/Company</code>, or <code>Vendor/Customer</code> and returns <code>null</code> instead of fabricating metadata.</p>
+        </div>
+        <div class="card">
+          <h3>Live Editable Playbook Store</h3>
+          <p>Toggle rules, edit numeric thresholds (e.g., 30 â†’ 7 days), or add custom rules from any screen via the slide-over Playbook drawer.</p>
+        </div>
+        <div class="card">
+          <h3>Dual Word (.docx) + Audit Log</h3>
+          <p>Export styled <strong>Redline Report (.docx)</strong>, <strong>Clean Accepted Draft (.docx)</strong>, and full <strong>Pipeline Audit Log (.json)</strong>.</p>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>Documented in full inside AGENTS.md &amp; README.md</span>
+        <span>Slide 2 / 6</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide">
+      <div>
+        <div class="eyebrow">Working Product Screens</div>
+        <h2>Guided 5-Screen Workbench Flow</h2>
+        <p class="lead">End-to-end workflow from contract upload and live SSE trace through keyboard-driven clause review.</p>
+      </div>
+
+      <div class="grid-3" style="flex: 1; margin: 14px 0;">
+        <div style="display:flex; flex-direction:column; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff;">
+          <div style="flex:1; min-height:0; overflow:hidden; background:#f5f5f3;">
+            <img src="/ppt/upload.png" alt="Split Upload & Preview screen" style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block;" />
+          </div>
+          <div style="padding:8px 11px; border-top:1px solid var(--line); font-size:11px; font-weight:600; color:var(--navy);">
+            1. Split Upload &amp; Preview
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff;">
+          <div style="flex:1; min-height:0; overflow:hidden; background:#f5f5f3;">
+            <img src="/ppt/trace.png" alt="Interactive 5-node SSE Trace screen" style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block;" />
+          </div>
+          <div style="padding:8px 11px; border-top:1px solid var(--line); font-size:11px; font-weight:600; color:var(--navy);">
+            2. Interactive 5-Node SSE Trace
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff;">
+          <div style="flex:1; min-height:0; overflow:hidden; background:#f5f5f3;">
+            <img src="/ppt/review.png" alt="Slide-by-Slide Review Deck screen" style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block;" />
+          </div>
+          <div style="padding:8px 11px; border-top:1px solid var(--line); font-size:11px; font-weight:600; color:var(--navy);">
+            3. Slide-by-Slide Review Deck
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 14px;">
+        <span style="font-size:11.5px; color:#3f3f46;"><strong>Keyboard-First Deck:</strong></span>
+        <span style="font-size:11px; color:#52525b;">
+          <kbd>â†</kbd> <kbd>â†’</kbd> Navigate &nbsp;Â·&nbsp;
+          <kbd>A</kbd> Accept &nbsp;Â·&nbsp;
+          <kbd>F</kbd> Fallback &nbsp;Â·&nbsp;
+          <kbd>C</kbd> Custom &nbsp;Â·&nbsp;
+          <kbd>R</kbd> Keep Original &nbsp;Â·&nbsp;
+          <kbd>O</kbd> Priority Order &nbsp;Â·&nbsp;
+          <kbd>D</kbd> Split Diff &nbsp;Â·&nbsp;
+          <kbd>E</kbd> Export
+        </span>
+      </div>
+
+      <div class="footer">
+        <span>Zycus ClauseGuard Â· Product Walkthrough</span>
+        <span>Slide 3 / 6</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide">
+      <div>
+        <div class="eyebrow">Debugging &amp; Engineering Rigor</div>
+        <h2>Two Real Bugs Caught &amp; Fixed While Building</h2>
+        <p class="lead">Testing with both the planted Track B sample and a balanced Control Contract caught critical logic and regex bugs.</p>
+      </div>
+
+      <div class="grid-2" style="margin: 16px 0; flex: 1;">
+        <div class="card" style="border-color:#fecaca; background:#fff;">
+          <span class="pill rose">BUG #1 Â· DIRECTIONAL TRAP</span>
+          <h3 style="margin-top:10px; font-size:14.5px;">PB-01 Liability Cap: "3 mo â‰¤ 12 mo â†’ PASS?!"</h3>
+          <p style="margin-top:6px;">
+            The playbook states <em>"must not exceed 12 months."</em> A literal check sees <code>3 &lt;= 12</code> and falsely approves Vendor capping <strong>only its own</strong> liability at 3 months â€” exposing Zycus.
+          </p>
+          <div class="code-box" style="margin-top:12px;">
+<span class="bad">// Naive numeric check (WRONG)</span>
+if (capMonths &lt;= 12) return { triggered: false };
+
+<span class="good">// Fixed: Directionality + Symmetry</span>
+if (capMonths &lt; target &amp;&amp; isVendorOnlyCap) {
+  severity = "critical";
+  directionalTrap = true; <span class="warn">// â†’ HITL Escalation</span>
+}</div>
+        </div>
+
+        <div class="card" style="border-color:#fde68a; background:#fff;">
+          <span class="pill amber">BUG #2 Â· CONTROL TEST FALSE POSITIVES</span>
+          <h3 style="margin-top:10px; font-size:14.5px;">Stage 2 Keyword Cross-Contamination</h3>
+          <p style="margin-top:6px;">
+            Our automated <strong>Compliant Control</strong> Vitest test failed (<code>expected 0 deviations, got 2</code>) because broad keywords matched incidental cross-references inside unrelated clauses.
+          </p>
+          <div class="code-box" style="margin-top:12px;">
+<span class="bad">// Before: Misfires on compliant contract</span>
+â€¢ PB-06 matched "FEES PAID" in Liability Cap
+â€¢ PB-01 matched "damages" inside Indemnification
+â€¢ PB-05 matched "except for indemnification"
+
+<span class="good">// After: Obligation-scoped matchers + prompts</span>
+âœ“ Control Test: 0 deviations Â· 16/16 passing</div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>Verified automatically in tests/deterministicChecks.test.ts &amp; tests/orchestrator.test.ts</span>
+        <span>Slide 4 / 6</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide">
+      <div>
+        <div class="eyebrow">Product Judgment Â· HITL &amp; Uncertainty</div>
+        <h2>When Should an AI Agent Act vs. Escalate?</h2>
+        <p class="lead">Transparent 4-factor scoring â€” never an opaque LLM self-rating â€” enforces strict routing rules.</p>
+      </div>
+
+      <div class="grid-4" style="margin: 14px 0;">
+        <div class="card">
+          <h3>Rule Coverage Â· 30%</h3>
+          <p>Drops to 0.30 for substantive clauses outside the playbook (e.g., Clause 7 Confidentiality).</p>
+        </div>
+        <div class="card">
+          <h3>Extraction Certainty Â· 25%</h3>
+          <p>High for unambiguous numeric values; penalized for silent or vague contract language.</p>
+        </div>
+        <div class="card">
+          <h3>Validator Agreement Â· 25%</h3>
+          <p><strong>Hard gate:</strong> any disagreement between LLM and Deterministic Validator forces escalation.</p>
+        </div>
+        <div class="card">
+          <h3>Legal Clarity Â· 20%</h3>
+          <p>Penalizes directional traps, unnamed HQ jurisdictions, and omitted penalty-free exit text.</p>
+        </div>
+      </div>
+
+      <div class="grid-3" style="flex: 1;">
+        <div class="card" style="border-top: 4px solid var(--emerald); background:#fff;">
+          <span class="pill emerald">AUTO-SUGGEST READY</span>
+          <h3 style="margin-top:8px;">Safe, Reversible Fixes</h3>
+          <p><strong>â‰¥ 80% confidence</strong>, zero ambiguity flags, non-critical risk, and validator agreement.</p>
+          <p style="margin-top:8px; color:#18181b;"><strong>Product call:</strong> Only this lane is eligible for bulk <em>Accept Auto</em>.</p>
+        </div>
+        <div class="card" style="border-top: 4px solid var(--amber); background:#fff;">
+          <span class="pill amber">HUMAN REVIEW RECOMMENDED</span>
+          <h3 style="margin-top:8px;">Ambiguity &amp; Context</h3>
+          <p><strong>55â€“79% confidence</strong> or omissions/nuance (PB-03 silent penalty, PB-06 24% APR fee, PB-07 unnamed HQ forum).</p>
+          <p style="margin-top:8px; color:#18181b;"><strong>Why:</strong> Venue and fee waivers require commercial judgment.</p>
+        </div>
+        <div class="card" style="border-top: 4px solid var(--rose); background:#fff;">
+          <span class="pill rose">ESCALATE Â· HUMAN REQUIRED</span>
+          <h3 style="margin-top:8px;">High Exposure / Unknowns</h3>
+          <p><strong>Critical</strong> (Data IP, 1-sided Indemnity, 3-mo trap), <strong>Out-of-Playbook</strong> (Clause 7), <strong>&lt;55%</strong>, or <strong>LLMâ†”Tool conflict</strong>.</p>
+          <p style="margin-top:8px; color:#18181b;"><strong>Golden rule:</strong> Never silently approve what isn't in the playbook.</p>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>src/agents/confidenceJudge.ts Â· Verified via tests/confidenceJudge.test.ts</span>
+        <span>Slide 5 / 6</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide">
+      <div>
+        <div class="eyebrow">Live Demo &amp; Roadmap</div>
+        <h2>Explore ClauseGuard Live</h2>
+        <p class="lead">Built focused, reliable, and genuinely interactive â€” test any commercial contract, not just the sample.</p>
+      </div>
+
+      <div class="grid-2" style="margin: 16px 0; flex: 1;">
+        <div class="card" style="background:#fff;">
+          <h3>Key Capabilities to Try Live</h3>
+          <ul style="margin-top:10px; padding-left:18px; font-size:12.5px; color:#3f3f46; line-height:1.8;">
+            <li><strong>Start on Landing â†’ Upload `.docx`:</strong> Drop <code>Zycus_TrackB_Sample_Redlining.docx</code> and inspect the formatted preview.</li>
+            <li><strong>Watch Live 5-Node Trace:</strong> Click any stage to inspect callable tools and JSON output before auto-advancing to Review.</li>
+            <li><strong>Review Deck Shortcuts:</strong> Press <kbd>O</kbd> for Priority Order, <kbd>D</kbd> for Split Diff, and <kbd>A</kbd>/<kbd>F</kbd>/<kbd>C</kbd>/<kbd>R</kbd> to decide.</li>
+            <li><strong>Mutate Playbook + Export:</strong> Change <code>PB-02</code> from 30 â†’ 7 days, re-run live, then download Redline &amp; Clean <code>.docx</code> files.</li>
+          </ul>
+        </div>
+        <div class="card" style="background:#fff;">
+          <h3>What's Next (Post-Assignment)</h3>
+          <ul style="margin-top:10px; padding-left:18px; font-size:12.5px; color:#3f3f46; line-height:1.8;">
+            <li><strong>Native OOXML Track Changes:</strong> Emit real Word <code>&lt;w:ins&gt;</code>/<code>&lt;w:del&gt;</code> revision XML for legal redline round-trips.</li>
+            <li><strong>Cross-Clause Dependency Graph:</strong> Detect conflicts across definitions, order forms, and SOWs.</li>
+            <li><strong>Playbook Versioning &amp; Approvals:</strong> Role-based approvals synced with CLM repositories.</li>
+            <li><strong>Track A Authoring Mode:</strong> Reuse the same playbook &amp; HITL engine for Mutual NDA drafting.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; background:var(--navy-soft); border-color:#cbd5e1;">
+        <div>
+          <strong style="font-size:12.5px; color:var(--navy);">GitHub:</strong>
+          <a href="https://github.com/pradness/zycus_project" target="_blank" rel="noreferrer" style="font-family:monospace; font-size:12px; color:#0f2942; text-decoration:none; margin-left:6px;">github.com/pradness/zycus_project</a>
+        </div>
+        <div>
+          <strong style="font-size:12.5px; color:var(--navy);">Live URL:</strong>
+          <a href="https://zycusproject.vercel.app/" target="_blank" rel="noreferrer" style="font-family:monospace; font-size:12px; color:#0f2942; text-decoration:none; margin-left:6px;">https://zycusproject.vercel.app/</a>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>Zycus ClauseGuard Â· Track B Redlining Agent</span>
+        <span>Slide 6 / 6</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="controls">
+    <button type="button" onclick="prev()">â† Previous</button>
+    <span id="counter">1 / 6</span>
+    <button type="button" onclick="next()">Next â†’</button>
+    <button type="button" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let idx = 0;
+    function show(n) {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      document.getElementById('counter').textContent = `${idx + 1} / ${slides.length}`;
+    }
+    function next() { show(idx + 1); }
+    function prev() { show(idx - 1); }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') next();
+      if (e.key === 'ArrowLeft') prev();
+    });
+  </script>
+</body>
+</html>
+
