@@ -33,11 +33,9 @@ function matchClauseDeterministic(
     if (rule.checkType !== "custom") {
       const pattern = CHECK_TYPE_KEYWORDS[rule.checkType];
       if (pattern.test(combined)) {
-        // Avoid falsely matching PB-02 on a clause that ONLY mentions renewal/payment without termination
         if (rule.checkType === "termination_notice" && !/\bterminat/i.test(combined)) {
           continue;
         }
-        // Avoid falsely matching PB-05 on liability carve-outs ("except for indemnification")
         if (
           rule.checkType === "indemnification" &&
           !/indemnif/i.test(clause.title) &&
@@ -47,7 +45,6 @@ function matchClauseDeterministic(
         ) {
           continue;
         }
-        // Avoid falsely matching PB-01 on Indemnification boilerplate ("claims, damages, liabilities")
         if (
           rule.checkType === "liability_cap" &&
           /indemnif/i.test(clause.title) &&
@@ -99,6 +96,7 @@ const LlmMatchBatchSchema = z.object({
     z.object({
       clauseId: z.string(),
       matchedRuleIds: z.array(z.string()),
+      isBoilerplate: z.boolean().optional(),
       matchRationale: z.string(),
     })
   ),
@@ -112,8 +110,7 @@ export interface PlaybookMatcherOutput {
 
 /**
  * Stage 2 Agent: Queries the editable playbook store as a callable tool and
- * maps each clause to 0..N rules (supporting multi-rule clauses and explicitly
- * flagging out-of-playbook clauses rather than silently skipping them).
+ * maps each clause to 0..N rules across any commercial contract format.
  */
 export async function runPlaybookMatcherAgent(
   clauses: ParsedClause[],
@@ -128,18 +125,31 @@ export async function runPlaybookMatcherAgent(
   }
 
   const ruleCatalog = enabledRules
-    .map((r) => `- ${r.id} (${r.title}): ${r.description}`)
+    .map((r) => `- ${r.id} [${r.category}] ${r.title}: ${r.description}`)
     .join("\n");
   const clauseCatalog = clauses
-    .map((c) => `[${c.id}] ${c.number}. ${c.title}: ${c.text.slice(0, 400)}`)
-    .join("\n\n");
+    .map((c) => `[${c.id}] §${c.number} ${c.title}:\n${c.text.slice(0, 700)}`)
+    .join("\n\n---\n\n");
 
   const llmResult = await callLlmJson(
     engine,
-    `You map contract clauses to applicable company playbook rules. A clause may match 0, 1, or multiple rules. Never force-match unrelated clauses (e.g., Confidentiality with no rule MUST return []). Respond in JSON: { "matches": [{ "clauseId", "matchedRuleIds", "matchRationale" }] }.`,
+    `You are a senior procurement legal analyst mapping clauses from ANY commercial contract (MSA, SaaS, Vendor Services, SOW, Consulting, NDA, DPA) to a company's active contract playbook.
+
+Strict mapping rules:
+1. A single clause may legitimately match 0, 1, or MULTIPLE rules (e.g., a combined "Term & Termination" clause may trigger both Termination Notice and Auto-Renewal).
+2. Match based on SUBSTANTIVE OBLIGATIONS, never incidental cross-references or boilerplate phrases:
+   - Do NOT match Payment Terms just because a Liability Cap says "fees paid".
+   - Do NOT match Indemnification just because a Liability Cap says "except for indemnification".
+   - Do NOT match Liability Cap just because an Indemnification clause says "claims, damages, liabilities".
+3. Never force-match unrelated substantive clauses (e.g., Confidentiality, SLA, Audit Rights, Insurance, Subcontracting, Force Majeure, IP License) if no active playbook rule governs them — return "matchedRuleIds": [] and "isBoilerplate": false so they are safely flagged as Out-of-Playbook.
+4. Set "isBoilerplate": true ONLY for standard administrative clauses (Entire Agreement, Counterparts, Headings, Notices, Severability) with zero material commercial or legal exposure.
+5. Only output rule IDs that exist verbatim in the provided Active Playbook Rules list.
+
+Respond strictly with JSON:
+{ "matches": [{ "clauseId": string, "matchedRuleIds": string[], "isBoilerplate": boolean, "matchRationale": string }] }.`,
     `Active Playbook Rules:\n${ruleCatalog}\n\nContract Clauses:\n${clauseCatalog}`,
     LlmMatchBatchSchema,
-    12000
+    15000
   );
 
   if (!llmResult.ok || !llmResult.data) {
@@ -149,7 +159,7 @@ export async function runPlaybookMatcherAgent(
   const validRuleIds = new Set(enabledRules.map((r) => r.id));
   const llmMap = new Map(llmResult.data.matches.map((m) => [m.clauseId, m]));
 
-  // Union deterministic matches + validated LLM matches so neither misses critical rules
+  // Union deterministic hits with validated LLM hits so neither side misses a critical rule
   const merged = deterministicMatches.map((det) => {
     const llm = llmMap.get(det.clauseId);
     if (!llm) return det;
@@ -160,13 +170,14 @@ export async function runPlaybookMatcherAgent(
         ...llm.matchedRuleIds.filter((id) => validRuleIds.has(id)),
       ])
     );
-    const outOfPlaybook = unionIds.length === 0 && !det.isBoilerplate;
+    const isBoilerplate = unionIds.length === 0 && (det.isBoilerplate || Boolean(llm.isBoilerplate));
+    const outOfPlaybook = unionIds.length === 0 && !isBoilerplate;
 
     return {
       clauseId: det.clauseId,
       matchedRuleIds: unionIds,
       matchRationale: llm.matchRationale || det.matchRationale,
-      isBoilerplate: det.isBoilerplate,
+      isBoilerplate,
       outOfPlaybook,
     };
   });

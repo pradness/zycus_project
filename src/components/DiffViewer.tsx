@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Columns2, FileDiff } from "lucide-react";
 import { computeWordDiff } from "@/tools/diffEngine";
 import type { DiffToken } from "@/types/contract";
@@ -10,6 +9,11 @@ interface DiffViewerProps {
   proposedText: string;
   precomputedTokens?: DiffToken[];
   positionLabel?: string;
+  viewMode: "inline" | "side_by_side";
+  onChangeViewMode: (mode: "inline" | "side_by_side") => void;
+  showPositionToggle?: boolean;
+  isFallbackPreview?: boolean;
+  onTogglePosition?: () => void;
 }
 
 export function DiffViewer({
@@ -17,9 +21,12 @@ export function DiffViewer({
   proposedText,
   precomputedTokens,
   positionLabel,
+  viewMode,
+  onChangeViewMode,
+  showPositionToggle = false,
+  isFallbackPreview = false,
+  onTogglePosition,
 }: DiffViewerProps) {
-  const [viewMode, setViewMode] = useState<"inline" | "side_by_side">("inline");
-
   const tokens =
     precomputedTokens && precomputedTokens.length > 0
       ? precomputedTokens
@@ -28,82 +35,126 @@ export function DiffViewer({
   const hasChanges = originalText.trim() !== proposedText.trim();
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-3.5 py-2">
-        <div className="flex items-center gap-2 text-[11px] font-medium text-slate-600">
-          <span>{positionLabel || "Proposed Redline"}</span>
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white">
+      <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50/80 px-3.5">
+        <div className="flex min-w-0 items-center gap-2">
+          {showPositionToggle && onTogglePosition ? (
+            <div className="inline-flex rounded-md border border-zinc-200 bg-zinc-100 p-0.5">
+              <button
+                type="button"
+                onClick={() => isFallbackPreview && onTogglePosition()}
+                className={`rounded px-2 py-0.5 text-[11px] font-medium transition ${
+                  !isFallbackPreview
+                    ? "bg-white text-[#0F2942] shadow-xs"
+                    : "text-zinc-500 hover:text-zinc-800"
+                }`}
+              >
+                Preferred
+              </button>
+              <button
+                type="button"
+                onClick={() => !isFallbackPreview && onTogglePosition()}
+                className={`rounded px-2 py-0.5 text-[11px] font-medium transition ${
+                  isFallbackPreview
+                    ? "bg-white text-[#0F2942] shadow-xs"
+                    : "text-zinc-500 hover:text-zinc-800"
+                }`}
+              >
+                Fallback
+              </button>
+            </div>
+          ) : (
+            <span className="truncate text-[11px] font-semibold text-zinc-700">
+              {positionLabel || "Proposed Redline"}
+            </span>
+          )}
+
           {hasChanges && (
-            <span className="flex items-center gap-1.5 text-[10px] text-slate-400">
-              <span className="inline-block h-2 w-2 rounded-xs bg-rose-300" /> removed
-              <span className="inline-block h-2 w-2 rounded-xs bg-emerald-300" /> added
+            <span className="hidden items-center gap-1.5 text-[10px] text-zinc-400 sm:flex">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-rose-400" />
+              del
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              ins
             </span>
           )}
         </div>
 
-        <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
-          <button
-            type="button"
-            onClick={() => setViewMode("inline")}
-            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium transition ${
-              viewMode === "inline"
-                ? "bg-slate-900 text-white"
-                : "text-slate-600 hover:bg-slate-100"
-            }`}
-          >
-            <FileDiff className="h-3 w-3" />
-            Inline Diff
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode("side_by_side")}
-            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium transition ${
-              viewMode === "side_by_side"
-                ? "bg-slate-900 text-white"
-                : "text-slate-600 hover:bg-slate-100"
-            }`}
-          >
-            <Columns2 className="h-3 w-3" />
-            Side-by-Side
-          </button>
+        <div className="flex items-center gap-1.5">
+          {showPositionToggle && (
+            <kbd className="kbd hidden sm:inline-flex" title="Toggle Preferred / Fallback">
+              V
+            </kbd>
+          )}
+          <div className="inline-flex rounded-md border border-zinc-200 bg-zinc-100 p-0.5">
+            <button
+              type="button"
+              onClick={() => onChangeViewMode("inline")}
+              className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium transition ${
+                viewMode === "inline"
+                  ? "bg-white text-zinc-900 shadow-xs"
+                  : "text-zinc-500 hover:text-zinc-800"
+              }`}
+            >
+              <FileDiff className="h-3 w-3" />
+              Inline
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeViewMode("side_by_side")}
+              className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium transition ${
+                viewMode === "side_by_side"
+                  ? "bg-white text-zinc-900 shadow-xs"
+                  : "text-zinc-500 hover:text-zinc-800"
+              }`}
+            >
+              <Columns2 className="h-3 w-3" />
+              Split
+            </button>
+          </div>
+          <kbd className="kbd hidden sm:inline-flex" title="Toggle Inline / Split diff">
+            D
+          </kbd>
         </div>
       </div>
 
-      {viewMode === "inline" ? (
-        <div className="p-4 text-[13px] leading-relaxed text-slate-800">
-          {tokens.map((token, idx) => {
-            if (token.type === "added") {
-              return (
-                <span key={idx} className="diff-added">
-                  {token.value}
-                </span>
-              );
-            }
-            if (token.type === "removed") {
-              return (
-                <span key={idx} className="diff-removed">
-                  {token.value}
-                </span>
-              );
-            }
-            return <span key={idx}>{token.value}</span>;
-          })}
-        </div>
-      ) : (
-        <div className="grid divide-y divide-slate-200 md:grid-cols-2 md:divide-x md:divide-y-0">
-          <div className="bg-rose-50/20 p-4">
-            <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-rose-700">
-              Original Counterparty Language
-            </div>
-            <p className="text-[13px] leading-relaxed text-slate-700">{originalText}</p>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {viewMode === "inline" ? (
+          <div className="p-5 text-[13.5px] leading-[1.72] text-zinc-800">
+            {tokens.map((token, idx) => {
+              if (token.type === "added") {
+                return (
+                  <span key={idx} className="diff-added">
+                    {token.value}
+                  </span>
+                );
+              }
+              if (token.type === "removed") {
+                return (
+                  <span key={idx} className="diff-removed">
+                    {token.value}
+                  </span>
+                );
+              }
+              return <span key={idx}>{token.value}</span>;
+            })}
           </div>
-          <div className="bg-emerald-50/20 p-4">
-            <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
-              Proposed Redline Language
+        ) : (
+          <div className="grid h-full divide-y divide-zinc-200 md:grid-cols-2 md:divide-x md:divide-y-0">
+            <div className="bg-rose-50/25 p-5">
+              <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-rose-700">
+                Original Clause
+              </div>
+              <p className="text-[13px] leading-[1.68] text-zinc-700">{originalText}</p>
             </div>
-            <p className="text-[13px] leading-relaxed text-slate-800">{proposedText}</p>
+            <div className="bg-emerald-50/25 p-5">
+              <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-emerald-800">
+                {isFallbackPreview ? "Fallback Compromise" : "Preferred Redline"}
+              </div>
+              <p className="text-[13px] leading-[1.68] text-zinc-800">{proposedText}</p>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

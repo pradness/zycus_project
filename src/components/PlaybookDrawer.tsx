@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, RotateCcw, Shield, Trash2, X } from "lucide-react";
+import { Plus, RotateCcw, Scale, Trash2, X } from "lucide-react";
 import type { PlaybookRule, Severity } from "@/types/contract";
 
 interface PlaybookDrawerProps {
@@ -48,7 +48,8 @@ export function PlaybookDrawer({
       title: newTitle.trim(),
       category: newCategory.trim() || "Custom Policy",
       description: newDescription.trim(),
-      whyItMatters: newWhy.trim() || "Organization-specific legal or procurement policy requirement.",
+      whyItMatters:
+        newWhy.trim() || "Organization-specific legal or procurement policy requirement.",
       preferredPosition: newDescription.trim(),
       severityDefault: newSeverity,
       enabled: true,
@@ -63,97 +64,85 @@ export function PlaybookDrawer({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-zinc-900/35 backdrop-blur-[1px]"
         onClick={onClose}
       />
 
-      {/* Slide-over Panel */}
-      <aside className="relative z-10 flex h-full w-full max-w-xl flex-col bg-white shadow-2xl">
-        {/* Header */}
-        <div className="flex items-start justify-between border-b border-slate-200 px-6 py-4">
+      <aside className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-zinc-200 bg-white shadow-2xl">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-zinc-200 px-5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-              <Shield className="h-5 w-5" />
+            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#0F2942] text-white">
+              <Scale className="h-3.5 w-3.5" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-sm font-semibold text-zinc-900">
                 Zycus Standard Playbook
               </h2>
-              <p className="text-xs text-slate-500">
-                Live rule tool queried by Stage 2 &amp; Stage 3 — edit thresholds &amp; re-run live
+              <p className="text-[11px] text-zinc-500">
+                Edit thresholds or toggle rules, then re-run
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Rule List */}
-        <div className="flex-1 space-y-3 overflow-y-auto px-6 py-4">
+        <div className="flex-1 space-y-2.5 overflow-y-auto bg-[#F5F5F3] p-4">
           {rules.map((rule) => (
             <div
               key={rule.id}
-              className={`rounded-xl border p-4 transition ${
+              className={`rounded-lg border p-3.5 transition ${
                 rule.enabled
-                  ? "border-slate-200 bg-white shadow-xs"
-                  : "border-slate-200/70 bg-slate-50/80 opacity-65"
+                  ? "border-zinc-200 bg-white"
+                  : "border-zinc-200/70 bg-zinc-100/70 opacity-65"
               }`}
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     checked={rule.enabled}
                     onChange={(e) => updateRule(rule.id, { enabled: e.target.checked })}
-                    className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    className="h-3.5 w-3.5 rounded border-zinc-300 text-[#0F2942] focus:ring-[#0F2942]"
                   />
-                  <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+                  <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-zinc-700">
                     {rule.id}
                   </span>
-                  <h3 className="text-sm font-semibold text-slate-900">{rule.title}</h3>
+                  <h3 className="text-xs font-semibold text-zinc-900">{rule.title}</h3>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-600">
+                  <span className="text-[10px] font-medium text-zinc-400">
                     {rule.category}
                   </span>
                   {rule.checkType === "custom" && (
                     <button
                       type="button"
                       onClick={() => removeRule(rule.id)}
-                      className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                      title="Delete custom rule"
+                      className="rounded p-1 text-zinc-400 hover:bg-rose-50 hover:text-rose-600"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3 w-3" />
                     </button>
                   )}
                 </div>
               </div>
 
-              <div className="mt-3 space-y-2.5 pl-6">
-                <div>
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                    Rule Standard
-                  </label>
-                  <textarea
-                    value={rule.description}
-                    onChange={(e) => updateRule(rule.id, { description: e.target.value })}
-                    rows={2}
-                    className="mt-1 w-full resize-none rounded-lg border border-slate-200 bg-slate-50/50 px-2.5 py-1.5 text-xs text-slate-800 focus:border-indigo-400 focus:bg-white focus:outline-none"
-                  />
-                </div>
+              <div className="mt-2.5 space-y-2 pl-5.5">
+                <textarea
+                  value={rule.description}
+                  onChange={(e) => updateRule(rule.id, { description: e.target.value })}
+                  rows={2}
+                  className="w-full resize-none rounded-md border border-zinc-200 bg-zinc-50/70 px-2.5 py-1.5 text-[11.5px] leading-snug text-zinc-800 focus:border-[#0F2942] focus:bg-white focus:outline-none"
+                />
 
                 {typeof rule.numericThreshold === "number" && rule.thresholdUnit && (
-                  <div className="flex flex-wrap items-center gap-2 rounded-lg bg-indigo-50/60 px-3 py-2">
-                    <span className="text-[11px] font-medium text-indigo-900">
-                      Dynamic Validator Threshold:
-                    </span>
+                  <div className="flex items-center gap-2 text-[11px] text-zinc-600">
+                    <span>Threshold:</span>
                     <input
                       type="number"
                       min={1}
@@ -164,79 +153,73 @@ export function PlaybookDrawer({
                           numericThreshold: Math.max(1, Number(e.target.value) || 1),
                         })
                       }
-                      className="w-20 rounded-md border border-indigo-200 bg-white px-2 py-0.5 font-mono text-xs font-semibold text-indigo-800 focus:border-indigo-500 focus:outline-none"
+                      className="w-16 rounded border border-zinc-300 bg-white px-2 py-0.5 font-mono text-xs font-semibold text-[#0F2942] tabular-nums focus:border-[#0F2942] focus:outline-none"
                     />
-                    <span className="font-mono text-xs text-indigo-700">
+                    <span className="font-mono text-[11px] text-zinc-500">
                       {rule.thresholdUnit}
                     </span>
                   </div>
                 )}
-
-                <p className="text-[11px] leading-relaxed text-slate-500">
-                  <span className="font-medium text-slate-600">Why it matters:</span>{" "}
-                  {rule.whyItMatters}
-                </p>
               </div>
             </div>
           ))}
 
-          {/* Add Custom Rule */}
           {showAddForm ? (
-            <div className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-indigo-800">
-                Add Custom Playbook Rule
-              </h4>
-              <div className="grid gap-2 sm:grid-cols-2">
+            <div className="space-y-2.5 rounded-lg border border-zinc-300 bg-white p-3.5">
+              <div className="text-[11px] font-semibold text-zinc-800">
+                New Custom Rule
+              </div>
+              <div className="grid grid-cols-2 gap-2">
                 <input
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="Rule title (e.g., Confidentiality Survival)"
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-indigo-400 focus:outline-none"
+                  placeholder="Rule title"
+                  className="rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs focus:border-[#0F2942] focus:outline-none"
                 />
                 <select
                   value={newSeverity}
                   onChange={(e) => setNewSeverity(e.target.value as Severity)}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-indigo-400 focus:outline-none"
+                  className="rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs focus:border-[#0F2942] focus:outline-none"
                 >
-                  <option value="critical">Severity: Critical</option>
-                  <option value="high">Severity: High</option>
-                  <option value="medium">Severity: Medium</option>
-                  <option value="low">Severity: Low</option>
+                  <option value="critical">Critical</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
                 </select>
               </div>
               <input
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value)}
                 placeholder="Category"
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-indigo-400 focus:outline-none"
+                className="w-full rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs focus:border-[#0F2942] focus:outline-none"
               />
               <textarea
                 value={newDescription}
                 onChange={(e) => setNewDescription(e.target.value)}
-                placeholder="Policy requirement (e.g., Confidentiality obligations must survive at least 3 years post-termination.)"
+                placeholder="Policy requirement..."
                 rows={2}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-indigo-400 focus:outline-none"
+                className="w-full rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs focus:border-[#0F2942] focus:outline-none"
               />
               <input
                 value={newWhy}
                 onChange={(e) => setNewWhy(e.target.value)}
                 placeholder="Why it matters (optional)"
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-indigo-400 focus:outline-none"
+                className="w-full rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs focus:border-[#0F2942] focus:outline-none"
               />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowAddForm(false)}
-                  className="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-white"
+                  className="rounded px-2.5 py-1 text-xs text-zinc-600 hover:bg-zinc-100"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleAddRule}
-                  className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+                  className="rounded-md bg-[#0F2942] px-3 py-1 text-xs font-medium text-white hover:bg-[#173B5E]"
                 >
-                  Add Rule
+                  Add
                 </button>
               </div>
             </div>
@@ -244,29 +227,28 @@ export function PlaybookDrawer({
             <button
               type="button"
               onClick={() => setShowAddForm(true)}
-              className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 py-3 text-xs font-medium text-slate-600 transition hover:border-indigo-400 hover:bg-indigo-50/40 hover:text-indigo-700"
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-zinc-300 bg-white/70 py-2.5 text-xs font-medium text-zinc-600 hover:border-[#0F2942] hover:text-[#0F2942]"
             >
-              <Plus className="h-4 w-4" />
-              Add Custom Playbook Rule
+              <Plus className="h-3.5 w-3.5" />
+              Add Custom Rule
             </button>
           )}
         </div>
 
-        {/* Footer */}
-        <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-6 py-3.5">
+        <div className="flex h-14 shrink-0 items-center justify-between border-t border-zinc-200 bg-white px-5">
           <button
             type="button"
             onClick={onResetDefaults}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset Defaults
+            <RotateCcw className="h-3 w-3" />
+            Reset
           </button>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200/70"
+              className="rounded-md px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-100"
             >
               Close
             </button>
@@ -277,9 +259,9 @@ export function PlaybookDrawer({
                   onClose();
                   onApplyAndRerun();
                 }}
-                className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
+                className="rounded-md bg-[#0F2942] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#173B5E]"
               >
-                Apply &amp; Re-run Pipeline
+                Apply &amp; Re-run
               </button>
             )}
           </div>

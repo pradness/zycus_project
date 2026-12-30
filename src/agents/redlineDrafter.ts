@@ -329,13 +329,32 @@ export async function runRedlineDrafterAgent(
 
   const llmResult = await callLlmJson(
     engine,
-    `You are a senior procurement counsel redlining a vendor contract for Zycus Inc.
-Draft concrete, surgical replacement language — NOT vague advice.
-Return strictly valid JSON with keys:
-{ "hasDeviation": boolean, "severity": "critical"|"high"|"medium"|"low", "issueHeadline": string, "issueDetails": string[], "preferredText": string, "fallbackText": string, "rationale": string, "businessRisk": string }.`,
-    `Clause ${clause.number}. ${clause.title}:\n"${clause.text}"\n\nMatched Playbook Rules:\n${ruleText}\n\nDeterministic Validator Output:\n${detSummary}`,
+    `You are a senior procurement counsel redlining a counterparty contract (any format: MSA, SaaS, Vendor Services, SOW, Consulting, NDA, DPA) on behalf of the buying customer organization (e.g., Zycus / Customer / Client / Buyer).
+
+Critical legal analysis rules:
+1. DIRECTIONALITY CHECK: Always verify WHICH party is protected or obligated. Never evaluate a numeric cap or notice period naively without checking direction. For example, a vendor capping ONLY its own liability at 3 months is severely worse for the customer than a mutual 12-month cap — even though "3 <= 12".
+2. SILENCE & OMISSIONS: Flag missing protections explicitly (e.g., auto-renewal silent on "without penalty", liability cap missing carve-outs for IP/confidentiality/indemnity/willful misconduct, payment clause missing good-faith dispute holdback, minimal confidentiality missing survival period/exclusions/return-or-destruction).
+3. OUT-OF-PLAYBOOK RISK: If no playbook rule applies (or if an extra aggressive term appears, like 2%/month late fees, unilateral price hikes, or AI training rights), never silently approve it — note it clearly for human review.
+4. SURGICAL DRAFTING: Produce concrete, drop-in replacement language — NEVER vague commentary like "revise this to be fair". Match the contract's own defined party labels (e.g., Supplier/Client or Vendor/Customer) and capitalization/tone, changing only what is necessary to align with the playbook.
+5. TWO POSITIONS: Always provide:
+   - "preferredText": ideal customer-favorable playbook-compliant language.
+   - "fallbackText": pragmatic, commercially realistic compromise language for negotiation.
+6. HONEST ASSESSMENT: Set "hasDeviation" strictly based on substantive alignment with the matched playbook rules (compliant clauses MUST have hasDeviation: false and return the original text unchanged). Do not invent problems on compliant clauses.
+
+Return strictly valid JSON:
+{
+  "hasDeviation": boolean,
+  "severity": "critical" | "high" | "medium" | "low",
+  "issueHeadline": "one crisp sentence summarizing the issue or compliance",
+  "issueDetails": ["specific bullet findings"],
+  "preferredText": "complete drop-in replacement clause text",
+  "fallbackText": "complete pragmatic negotiation compromise clause text",
+  "rationale": "why this matters linked to playbook policy",
+  "businessRisk": "concrete operational, financial, IP, or legal consequence if left unchanged"
+}.`,
+    `Clause §${clause.number} — ${clause.title}\n\nOriginal Clause Text:\n"""\n${clause.text}\n"""\n\nMatched Playbook Rules:\n${ruleText}\n\nStage 3 Deterministic Validator Output (cross-check):\n${detSummary}`,
     LlmRedlineSchema,
-    14000
+    18000
   );
 
   if (!llmResult.ok || !llmResult.data) {

@@ -3,50 +3,70 @@
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --color-brand: #0F2942;
+  --color-brand-hover: #173B5E;
 }
 
-html {
-  scroll-behavior: smooth;
+* {
+  box-sizing: border-box;
 }
 
-body {
-  background-image:
-    radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.045) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.04) 0px, transparent 45%);
-  background-attachment: fixed;
-}
-
-/* Subtle custom scrollbars for code/trace panels and drawer */
+/* Crisp thin scrollbars strictly for bounded internal panes */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #d4d4d8;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #a1a1aa;
 }
 
 .diff-added {
-  background-color: #d1fae5;
-  color: #065f46;
+  background-color: #dcfce7;
+  color: #14532d;
   text-decoration: underline;
-  text-decoration-color: #10b981;
+  text-decoration-color: #16a34a;
   text-underline-offset: 2px;
-  border-radius: 3px;
+  border-radius: 2px;
   padding: 0 2px;
 }
 
 .diff-removed {
   background-color: #fee2e2;
-  color: #991b1b;
+  color: #7f1d1d;
   text-decoration: line-through;
-  text-decoration-color: #ef4444;
-  border-radius: 3px;
+  text-decoration-color: #dc2626;
+  border-radius: 2px;
   padding: 0 2px;
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: 4px;
+  border: 1px solid rgba(24, 24, 27, 0.16);
+  background: rgba(255, 255, 255, 0.85);
+  color: #3f3f46;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+}
+
+.kbd-dark {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.92);
+  box-shadow: none;
 }

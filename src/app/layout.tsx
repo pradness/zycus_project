@@ -15,9 +15,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Zycus ClauseGuard — AI Contract Redlining Agent",
+  title: "Zycus ClauseGuard — Contract Redlining Workbench",
   description:
-    "Multi-agent contract redlining workbench with editable playbook lookup, deterministic rule validation, surgical tracked-changes diffs, and explicit HITL uncertainty gating.",
+    "Enterprise contract redlining platform with editable playbook validation, live multi-agent trace, slide-by-slide HITL review, and tracked Word exports.",
 };
 
 export default function RootLayout({
@@ -27,7 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="font-sans antialiased bg-[#F8FAFC] text-slate-900 min-h-screen selection:bg-indigo-100 selection:text-indigo-900">
+      <body className="font-sans antialiased bg-[#F5F5F3] text-zinc-900 h-dvh overflow-hidden selection:bg-[#0F2942]/15 selection:text-[#0F2942]">
         {children}
       </body>
     </html>
